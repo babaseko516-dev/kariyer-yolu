@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kariyer Yolu 2027 - Online 1v1 Futbol Bilgi Oyunu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #0f172a 0%, #020617 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.75);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      70% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between p-4 md:p-6">
+
+  <!-- ÜST BAR -->
+  <header class="w-full max-w-4xl flex items-center justify-between mb-6">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-xl">
+        🧭
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-lg md:text-xl font-extrabold tracking-tight text-white">Kariyer Yolu</h1>
+          <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-full">
+            2026/27 SEZONU
+          </span>
+          <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-full flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> ONLINE
+          </span>
+        </div>
+        <p class="text-xs text-slate-400">Oynadığı kulüpler sırasından futbolcuyu bul</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="soundToggle" onclick="toggleSound()" class="glass-card px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition">
+        🔊 Ses Açık
+      </button>
+      <button id="leaveRoomBtn" onclick="leaveRoom()" class="hidden glass-card px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10 border-rose-500/30 transition">
+        Odadan Çık
+      </button>
+    </div>
+  </header>
+
+  <main class="w-full max-w-4xl flex-1 flex flex-col justify-center">
+
+    <!-- 1. EKRAN: GİRİŞ & ODA KUR / KATIL -->
+    <section id="entryScreen" class="glass-card rounded-3xl p-6 md:p-10 shadow-2xl max-w-xl mx-auto w-full">
+      <div class="text-center mb-6">
+        <h2 class="text-2xl font-black text-white mb-1">Online 1v1 Transfer Yolu</h2>
+        <p class="text-sm text-slate-400">İsmini yaz, oda kurup kodu arkadaşına gönder veya mevcut odaya katıl.</p>
+      </div>
+
+      <div class="mb-6">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Oyuncu Adın</label>
+        <input id="playerNameInput" type="text" maxlength="16" placeholder="Örn: Kaan"
+          class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-3 text-white font-semibold focus:outline-none focus:border-amber-500 transition" />
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- ODA KUR -->
+        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="text-amber-400 font-extrabold text-sm mb-1">👑 Yeni Oda Kur</div>
+            <p class="text-xs text-slate-400 mb-3">Havuzu ve tur sayısını seçip arkadaşını davet et.</p>
+            <select id="poolSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 mb-2 focus:outline-none focus:border-amber-500">
+              <option value="mixed">🌍 Karışık (Süper Lig + Dünya)</option>
+              <option value="superlig">🇹🇷 Süper Lig Yıldızları</option>
+              <option value="europe">🏆 Avrupa Devleri</option>
+            </select>
+            <select id="maxRoundsSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 mb-3 focus:outline-none focus:border-amber-500">
+              <option value="5">⚡ Hızlı Maç (5 Tur)</option>
+              <option value="10" selected>🔥 Standart Maç (10 Tur)</option>
+              <option value="15">🏆 Uzun Maraton (15 Tur)</option>
+              <option value="0">♾️ Sınırsız Mod</option>
+            </select>
+          </div>
+          <button id="createBtn" onclick="createRoom()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-3 rounded-xl text-sm transition shadow-lg shadow-amber-500/20">
+            Oda Oluştur
+          </button>
+        </div>
+
+        <!-- ODAYA KATIL -->
+        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="text-sky-400 font-extrabold text-sm mb-1">🔗 Odaya Katıl</div>
+            <p class="text-xs text-slate-400 mb-4">Arkadaşının paylaştığı 4 haneli oda kodunu aşağıya gir.</p>
+            <input id="joinCodeInput" type="text" maxlength="4" inputmode="numeric" placeholder="Örn: 4829"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-center text-lg font-black tracking-widest text-white mb-3 focus:outline-none focus:border-sky-500" />
+          </div>
+          <button id="joinBtn" onclick="joinRoom()" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold py-3 rounded-xl text-sm transition shadow-lg shadow-sky-500/20">
+            Odaya Bağlan
+          </button>
+        </div>
+      </div>
+
+      <p id="entryError" class="text-xs text-rose-400 font-semibold text-center mt-4 hidden"></p>
+    </section>
+
+    <!-- 2. EKRAN: BEKLEME LOBİSİ -->
+    <section id="lobbyScreen" class="hidden glass-card rounded-3xl p-6 md:p-10 shadow-2xl max-w-xl mx-auto w-full text-center">
+      <div class="inline-block px-3 py-1 rounded-full bg-slate-800 text-xs font-bold text-slate-300 mb-3">
+        Oda Kodu (Arkadaşına Gönder)
+      </div>
+
+      <div onclick="copyRoomCode()" class="cursor-pointer group bg-slate-950/90 border-2 border-dashed border-amber-500/50 hover:border-amber-400 rounded-2xl py-4 px-6 max-w-xs mx-auto mb-2 transition">
+        <div id="lobbyCodeDisplay" class="text-4xl md:text-5xl font-black tracking-[0.25em] text-amber-400">----</div>
+        <div id="copyHint" class="text-[11px] text-slate-400 group-hover:text-amber-300 mt-1">📋 Kopyalamak için tıkla</div>
+      </div>
+
+      <div id="lobbyPoolLabel" class="text-xs text-slate-400 mb-6">Havuz: Karışık • 10 Tur</div>
+
+      <div class="space-y-3 mb-6 text-left">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="text-lg">👑</span>
+            <div>
+              <div id="hostNameDisplay" class="font-bold text-sm text-white">Kurucu</div>
+              <div class="text-[11px] text-slate-400">Oda Kurucusu</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold">Hazır</span>
+        </div>
+
+        <div class="bg-slate-900/40 border border-dashed border-slate-700 rounded-xl p-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="text-lg">⏳</span>
+            <div>
+              <div id="guestNameDisplay" class="font-bold text-sm text-slate-400">Rakip bekleniyor...</div>
+              <div class="text-[11px] text-slate-500">Oda kodunu arkadaşına ilet</div>
+            </div>
+          </div>
+          <span id="guestStatusBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 text-xs font-bold">Bekleniyor</span>
+        </div>
+      </div>
+
+      <button id="startMatchBtn" onclick="hostStartRound()" disabled
+        class="w-full bg-amber-500 disabled:bg-slate-800 disabled:text-slate-500 hover:bg-amber-400 text-slate-950 font-black py-3.5 rounded-2xl text-base transition">
+        Rakibin Katılması Bekleniyor...
+      </button>
+    </section>
+
+    <!-- 3. EKRAN: OYUN ALANI -->
+    <section id="gameScreen" class="hidden w-full space-y-5">
+
+      <!-- SKOR TABLOSU -->
+      <div class="grid grid-cols-3 gap-3 items-center">
+        <div class="glass-card rounded-2xl p-3.5 text-center border-b-2 border-amber-500">
+          <div id="scoreHostName" class="text-xs font-bold text-slate-400 truncate">Oyuncu 1</div>
+          <div id="scoreHostVal" class="text-2xl md:text-3xl font-black text-amber-400">0</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-3 text-center">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Tur</div>
+          <div id="roundBadge" class="text-xl font-black text-white">1 / 10</div>
+          <div id="roomMiniCode" class="text-[10px] text-slate-500 font-mono">Oda: ----</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-3.5 text-center border-b-2 border-sky-500">
+          <div id="scoreGuestName" class="text-xs font-bold text-slate-400 truncate">Oyuncu 2</div>
+          <div id="scoreGuestVal" class="text-2xl md:text-3xl font-black text-sky-400">0</div>
+        </div>
+      </div>
+
+      <!-- ANA SAHNE -->
+      <div class="glass-card rounded-3xl p-6 md:p-10 text-center relative overflow-hidden min-h-[310px] flex flex-col items-center justify-center">
+
+        <!-- GERİ SAYIM -->
+        <div id="countdownBox" class="hidden">
+          <div class="text-xs font-bold uppercase tracking-widest text-amber-400 mb-2">Kariyer Yükleniyor</div>
+          <div id="countdownNumber" class="text-7xl md:text-8xl font-black text-white animate-pop">3</div>
+        </div>
+
+        <!-- KARİYER ZİNCİRİ -->
+        <div id="careerBox" class="hidden w-full">
+          <div class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-5">
+            Bu kariyer yolculuğuna sahip futbolcu kim?
+          </div>
+
+          <!-- KULÜP KUTULARI -->
+          <div id="clubsChain" class="flex flex-wrap items-center justify-center gap-2 md:gap-3 mb-6"></div>
+
+          <!-- CANLI BİLDİRİM / İPUCU -->
+          <div id="liveNoticeBar" class="hidden mb-4 px-3.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold inline-block"></div>
+
+          <!-- CEVAP GİRİŞİ -->
+          <div id="answerInputArea" class="max-w-md mx-auto">
+            <div class="flex gap-2">
+              <input id="guessInput" type="text" placeholder="Futbolcu adını yaz (Örn: Osimhen)"
+                onkeydown="if(event.key==='Enter') submitGuess()"
+                class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm font-semibold text-white focus:outline-none focus:border-amber-500" />
+              <button onclick="submitGuess()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-5 py-3 rounded-xl text-sm transition">
+                Tahmin Et
+              </button>
+            </div>
+            <p id="guessFeedback" class="text-xs font-bold mt-2 h-4"></p>
+
+            <!-- EK DURAK & İPUCU BUTONLARI -->
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-3">
+              <button id="revealClubBtn" onclick="revealNextClub()" class="text-xs font-bold text-sky-400 hover:text-sky-300 bg-sky-500/10 border border-sky-500/30 px-3 py-1.5 rounded-lg transition">
+                🔓 Sonraki Kulübü Aç
+              </button>
+              <button id="hintBtn" onclick="requestHint()" class="text-xs font-bold text-amber-400 hover:text-amber-300 bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 rounded-lg transition">
+                💡 Mevki & Ülke İpucu
+              </button>
+              <button id="hostRevealBar" onclick="hostRevealAnswer()" class="hidden text-xs font-semibold text-slate-400 hover:text-rose-400 underline transition">
+                Pes Et — Cevabı Göster
+              </button>
+            </div>
+          </div>
+
+          <!-- TUR SONUCU -->
+          <div id="roundResultArea" class="hidden mt-4 pt-4 border-t border-slate-800">
+            <div id="winnerBanner" class="inline-block px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-extrabold text-sm mb-2"></div>
+            <div id="playerMetaInfo" class="text-xs text-slate-400 mb-5"></div>
+
+            <div id="hostNextControls" class="hidden">
+              <button id="nextRoundBtn" onclick="hostStartRound()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-6 py-3 rounded-xl text-sm transition shadow-lg shadow-amber-500/20">
+                Sıradaki Tura Geç (3-2-1) ➔
+              </button>
+            </div>
+            <div id="guestWaitNote" class="hidden text-xs text-slate-400 font-semibold">
+              Oda kurucusunun yeni turu başlatması bekleniyor...
+            </div>
+          </div>
+        </div>
+
+        <!-- MAÇ SONU ŞAMPİYONLUK EKRANI -->
+        <div id="gameOverBox" class="hidden w-full py-4">
+          <div class="text-5xl mb-3">🏆</div>
+          <h3 id="championTitle" class="text-2xl md:text-3xl font-black text-white mb-2">Maç Bitti!</h3>
+          <p id="finalScoreText" class="text-sm text-slate-400 mb-6">Final Skoru: 0 - 0</p>
+
+          <div id="hostRematchControls" class="hidden">
+            <button onclick="hostRematch()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-7 py-3.5 rounded-2xl text-sm transition shadow-lg shadow-amber-500/20">
+              🔄 Rövanş Maçı Başlat
+            </button>
+          </div>
+          <div id="guestRematchNote" class="hidden text-xs text-slate-400 font-semibold">
+            Oda kurucusunun rövanş başlatması bekleniyor...
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full max-w-4xl text-center text-[11px] text-slate-600 mt-6">
+    Kariyer Yolu Online • 2026/27 Güncel Transfer Geçmişi
+  </footer>
+
+  <script>
+    const DB_URL = "https://ortak-oyuncu-f46db-default-rtdb.europe-west1.firebasedatabase.app";
+
+    // 2026/27 GÜNCEL FUTBOLCU KARİYER YOLLARI
+    const CAREERS = [
+      // SÜPER LİG YILDIZLARI
+      { pool: "superlig", name: "Victor Osimhen", meta: "🇳🇬 Nijerya • Santrfor", clubs: ["Wolfsburg", "Charleroi", "Lille", "Napoli", "Galatasaray"] },
+      { pool: "superlig", name: "Mauro Icardi", meta: "🇦🇷 Arjantin • Santrfor", clubs: ["Sampdoria", "Inter", "PSG", "Galatasaray"] },
+      { pool: "superlig", name: "İlkay Gündoğan", meta: "🇩🇪 Almanya • Orta Saha", clubs: ["Bochum", "Nürnberg", "Borussia Dortmund", "Manchester City", "Barcelona", "Manchester City", "Galatasaray"] },
+      { pool: "superlig", name: "Leroy Sane", meta: "🇩🇪 Almanya • Kanat", clubs: ["Schalke 04", "Manchester City", "Bayern Münih", "Galatasaray"] },
+      { pool: "superlig", name: "Wesley Sneijder", meta: "🇳🇱 Hollanda • On Numara", clubs: ["Ajax", "Real Madrid", "Inter", "Galatasaray", "Nice", "Al-Gharafa"] },
+      { pool: "superlig", name: "Didier Drogba", meta: "🇨🇮 Fildişi Sahili • Santrfor", clubs: ["Le Mans", "Guingamp", "Marsilya", "Chelsea", "Shanghai Shenhua", "Galatasaray", "Chelsea"] },
+      { pool: "superlig", name: "Dries Mertens", meta: "🇧🇪 Belçika • On Numara / Forvet", clubs: ["Utrecht", "PSV", "Napoli", "Galatasaray"] },
+      { pool: "superlig", name: "Burak Yılmaz", meta: "🇹🇷 Türkiye • Santrfor", clubs: ["Antalyaspor", "Beşiktaş", "Manisaspor", "Fenerbahçe", "Eskişehirspor", "Trabzonspor", "Galatasaray", "Beijing Guoan", "Trabzonspor", "Beşiktaş", "Lille", "Fortuna Sittard"] },
+      { pool: "superlig", name: "Arda Turan", meta: "🇹🇷 Türkiye • Orta Saha / Kanat", clubs: ["Galatasaray", "Manisaspor", "Galatasaray", "Atletico Madrid", "Barcelona", "Başakşehir", "Galatasaray"] },
+      { pool: "superlig", name: "Hakan Çalhanoğlu", meta: "🇹🇷 Türkiye • Orta Saha", clubs: ["Karlsruher", "Hamburg", "Bayer Leverkusen", "Milan", "Inter"] },
+      { pool: "superlig", name: "Arda Güler", meta: "🇹🇷 Türkiye • On Numara", clubs: ["Gençlerbirliği", "Fenerbahçe", "Real Madrid"] },
+      { pool: "superlig", name: "Mesut Özil", meta: "🇩🇪 Almanya • On Numara", clubs: ["Schalke 04", "Werder Bremen", "Real Madrid", "Arsenal", "Fenerbahçe", "Başakşehir"] },
+      { pool: "superlig", name: "Edin Dzeko", meta: "🇧🇦 Bosna Hersek • Santrfor", clubs: ["Zeljeznicar", "Teplice", "Wolfsburg", "Manchester City", "Roma", "Inter", "Fenerbahçe"] },
+      { pool: "superlig", name: "Robin van Persie", meta: "🇳🇱 Hollanda • Santrfor", clubs: ["Feyenoord", "Arsenal", "Manchester United", "Fenerbahçe", "Feyenoord"] },
+      { pool: "superlig", name: "Roberto Carlos", meta: "🇧🇷 Brezilya • Sol Bek", clubs: ["Palmeiras", "Inter", "Real Madrid", "Fenerbahçe", "Corinthians", "Anzhi"] },
+      { pool: "superlig", name: "Nicolas Anelka", meta: "🇫🇷 Fransa • Santrfor", clubs: ["PSG", "Arsenal", "Real Madrid", "Liverpool", "Manchester City", "Fenerbahçe", "Bolton", "Chelsea", "Juventus"] },
+      { pool: "superlig", name: "Orkun Kökçü", meta: "🇹🇷 Türkiye • Orta Saha", clubs: ["Feyenoord", "Benfica", "Beşiktaş"] },
+      { pool: "superlig", name: "Ricardo Quaresma", meta: "🇵🇹 Portekiz • Kanat", clubs: ["Sporting CP", "Barcelona", "Porto", "Inter", "Chelsea", "Beşiktaş", "Al-Ahli", "Porto", "Beşiktaş", "Kasımpaşa"] },
+      { pool: "superlig", name: "Pepe", meta: "🇵🇹 Portekiz • Stoper", clubs: ["Maritimo", "Porto", "Real Madrid", "Beşiktaş", "Porto"] },
+      { pool: "superlig", name: "Ciro Immobile", meta: "🇮🇹 İtalya • Santrfor", clubs: ["Juventus", "Pescara", "Torino", "Borussia Dortmund", "Sevilla", "Lazio", "Beşiktaş"] },
+      { pool: "superlig", name: "Rafa Silva", meta: "🇵🇹 Portekiz • On Numara", clubs: ["Feirense", "Braga", "Benfica", "Beşiktaş"] },
+      { pool: "superlig", name: "Marek Hamsik", meta: "🇸🇰 Slovakya • Orta Saha", clubs: ["Slovan Bratislava", "Brescia", "Napoli", "Dalian", "Göteborg", "Trabzonspor"] },
+      { pool: "superlig", name: "Emre Belözoğlu", meta: "🇹🇷 Türkiye • Orta Saha", clubs: ["Galatasaray", "Inter", "Newcastle United", "Fenerbahçe", "Atletico Madrid", "Fenerbahçe", "Başakşehir", "Fenerbahçe"] },
+
+      // AVRUPA DEVLERİ
+      { pool: "europe", name: "Cristiano Ronaldo", meta: "🇵🇹 Portekiz • Forvet", clubs: ["Sporting CP", "Manchester United", "Real Madrid", "Juventus", "Manchester United", "Al-Nassr"] },
+      { pool: "europe", name: "Lionel Messi", meta: "🇦🇷 Arjantin • Sağ Kanat / On Numara", clubs: ["Barcelona", "PSG", "Inter Miami"] },
+      { pool: "europe", name: "Zlatan Ibrahimovic", meta: "🇸🇪 İsveç • Santrfor", clubs: ["Malmö", "Ajax", "Juventus", "Inter", "Barcelona", "Milan", "PSG", "Manchester United", "LA Galaxy", "Milan"] },
+      { pool: "europe", name: "Kylian Mbappe", meta: "🇫🇷 Fransa • Forvet", clubs: ["Monaco", "PSG", "Real Madrid"] },
+      { pool: "europe", name: "Neymar", meta: "🇧🇷 Brezilya • Sol Kanat", clubs: ["Santos", "Barcelona", "PSG", "Al-Hilal", "Santos"] },
+      { pool: "europe", name: "Kevin De Bruyne", meta: "🇧🇪 Belçika • Orta Saha", clubs: ["Genk", "Chelsea", "Werder Bremen", "Wolfsburg", "Manchester City"] },
+      { pool: "europe", name: "Mohamed Salah", meta: "🇪🇬 Mısır • Sağ Kanat", clubs: ["Basel", "Chelsea", "Fiorentina", "Roma", "Liverpool"] },
+      { pool: "europe", name: "Robert Lewandowski", meta: "🇵🇱 Polonya • Santrfor", clubs: ["Znicz Pruszkow", "Lech Poznan", "Borussia Dortmund", "Bayern Münih", "Barcelona"] },
+      { pool: "europe", name: "Erling Haaland", meta: "🇳🇴 Norveç • Santrfor", clubs: ["Bryne", "Molde", "Red Bull Salzburg", "Borussia Dortmund", "Manchester City"] },
+      { pool: "europe", name: "Jude Bellingham", meta: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 İngiltere • Orta Saha", clubs: ["Birmingham City", "Borussia Dortmund", "Real Madrid"] },
+      { pool: "europe", name: "Antoine Griezmann", meta: "🇫🇷 Fransa • Forvet", clubs: ["Real Sociedad", "Atletico Madrid", "Barcelona", "Atletico Madrid"] },
+      { pool: "europe", name: "Luis Suarez", meta: "🇺🇾 Uruguay • Santrfor", clubs: ["Nacional", "Groningen", "Ajax", "Liverpool", "Barcelona", "Atletico Madrid", "Gremio", "Inter Miami"] },
+      { pool: "europe", name: "Eden Hazard", meta: "🇧🇪 Belçika • Sol Kanat", clubs: ["Lille", "Chelsea", "Real Madrid"] },
+      { pool: "europe", name: "Angel Di Maria", meta: "🇦🇷 Arjantin • Kanat", clubs: ["Rosario Central", "Benfica", "Real Madrid", "Manchester United", "PSG", "Juventus", "Benfica"] },
+      { pool: "europe", name: "Romelu Lukaku", meta: "🇧🇪 Belçika • Santrfor", clubs: ["Anderlecht", "Chelsea", "West Brom", "Everton", "Manchester United", "Inter", "Chelsea", "Roma", "Napoli"] },
+      { pool: "europe", name: "Toni Kroos", meta: "🇩🇪 Almanya • Orta Saha", clubs: ["Bayern Münih", "Bayer Leverkusen", "Bayern Münih", "Real Madrid"] },
+      { pool: "europe", name: "Luka Modric", meta: "🇭🇷 Hırvatistan • Orta Saha", clubs: ["Dinamo Zagreb", "Tottenham", "Real Madrid"] },
+      { pool: "europe", name: "Thibaut Courtois", meta: "🇧🇪 Belçika • Kaleci", clubs: ["Genk", "Chelsea", "Atletico Madrid", "Chelsea", "Real Madrid"] },
+      { pool: "europe", name: "Ousmane Dembele", meta: "🇫🇷 Fransa • Kanat", clubs: ["Rennes", "Borussia Dortmund", "Barcelona", "PSG"] },
+      { pool: "europe", name: "Cole Palmer", meta: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 İngiltere • On Numara", clubs: ["Manchester City", "Chelsea"] },
+      { pool: "europe", name: "Rasmus Hojlund", meta: "🇩🇰 Danimarka • Santrfor", clubs: ["Kopenhag", "Sturm Graz", "Atalanta", "Manchester United", "Napoli"] }
+    ];
+
+    let state = {
+      roomCode: null,
+      role: null,
+      playerName: "",
+      soundOn: true,
+      pollTimer: null,
+      lastRenderedTurnKey: null,
+      countdownRunning: false
+    };
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playBeep(freq = 520, duration = 0.14, type = "sine") {
+      if (!state.soundOn) return;
+      try {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      document.getElementById("soundToggle").textContent = state.soundOn ? "🔊 Ses Açık" : "🔇 Sessiz";
+    }
+
+    function normalizeText(str) {
+      return str
+        .toLowerCase()
+        .trim()
+        .replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s")
+        .replace(/ı/g, "i").replace(/ö/g, "o").replace(/ç/g, "c")
+        .replace(/é/g, "e").replace(/á/g, "a").replace(/í/g, "i")
+        .replace(/ó/g, "o").replace(/ú/g, "u").replace(/ñ/g, "n")
+        .replace(/[^a-z0-9\s]/g, "");
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("entryError");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function switchScreen(screenId) {
+      ["entryScreen", "lobbyScreen", "gameScreen"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.getElementById(screenId).classList.remove("hidden");
+      document.getElementById("leaveRoomBtn").classList.toggle("hidden", screenId === "entryScreen");
+    }
+
+    async function fbGet(path) {
+      const res = await fetch(`${DB_URL}/${path}.json`);
+      return await res.json();
+    }
+    async function fbPut(path, data) {
+      await fetch(`${DB_URL}/${path}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+    }
+    async function fbPatch(path, data) {
+      await fetch(`${DB_URL}/${path}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+    }
+
+    // 1. ODA OLUŞTUR
+    async function createRoom() {
+      const name = document.getElementById("playerNameInput").value.trim();
+      if (!name) return showError("Lütfen önce oyuncu adını yaz.");
+      document.getElementById("entryError").classList.add("hidden");
+
+      const btn = document.getElementById("createBtn");
+      btn.disabled = true;
+      btn.textContent = "Oda Kuruluyor...";
+
+      try {
+        const code = String(Math.floor(1000 + Math.random() * 9000));
+        const pool = document.getElementById("poolSelect").value;
+        const maxRounds = parseInt(document.getElementById("maxRoundsSelect").value, 10);
+
+        const roomData = {
+          code,
+          pool,
+          maxRounds,
+          status: "lobby",
+          host: { name, score: 0 },
+          guest: null,
+          round: 0,
+          usedIndices: [],
+          currentCareerIndex: null,
+          revealedCount: 2,
+          turnWinner: null,
+          hintText: null,
+          lastEventNotice: null,
+          turnStamp: 0
+        };
+
+        await fbPut(`career_rooms/${code}`, roomData);
+
+        state.roomCode = code;
+        state.role = "host";
+        state.playerName = name;
+        state.lastRenderedTurnKey = null;
+
+        startSyncLoop();
+        switchScreen("lobbyScreen");
+      } catch (err) {
+        showError("Bağlantı hatası oluştu. İnternetini kontrol et.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Oda Oluştur";
+      }
+    }
+
+    // 2. ODAYA KATIL
+    async function joinRoom() {
+      const name = document.getElementById("playerNameInput").value.trim();
+      const code = document.getElementById("joinCodeInput").value.trim();
+      if (!name) return showError("Lütfen önce oyuncu adını yaz.");
+      if (code.length !== 4) return showError("Lütfen 4 haneli geçerli oda kodunu gir.");
+      document.getElementById("entryError").classList.add("hidden");
+
+      const btn = document.getElementById("joinBtn");
+      btn.disabled = true;
+      btn.textContent = "Bağlanıyor...";
+
+      try {
+        const room = await fbGet(`career_rooms/${code}`);
+        if (!room) return showError("Bu koda sahip bir oda bulunamadı.");
+        if (room.guest && room.guest.name && room.guest.name !== name) {
+          return showError("Bu oda dolu (2 oyuncu mevcut).");
+        }
+
+        await fbPatch(`career_rooms/${code}`, {
+          guest: { name, score: room.guest?.score || 0 }
+        });
+
+        state.roomCode = code;
+        state.role = "guest";
+        state.playerName = name;
+        state.lastRenderedTurnKey = null;
+
+        startSyncLoop();
+        switchScreen("lobbyScreen");
+      } catch (err) {
+        showError("Odaya bağlanırken hata oluştu.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Odaya Bağlan";
+      }
+    }
+
+    function copyRoomCode() {
+      if (!state.roomCode) return;
+      navigator.clipboard.writeText(state.roomCode);
+      const hint = document.getElementById("copyHint");
+      hint.textContent = "✅ Oda kodu kopyalandı!";
+      setTimeout(() => { hint.textContent = "📋 Kopyalamak için tıkla"; }, 2000);
+    }
+
+    function leaveRoom() {
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      state.roomCode = null;
+      state.role = null;
+      state.lastRenderedTurnKey = null;
+      switchScreen("entryScreen");
+    }
+
+    function startSyncLoop() {
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      syncRoomState();
+      state.pollTimer = setInterval(syncRoomState, 850);
+    }
+
+    async function syncRoomState() {
+      if (!state.roomCode) return;
+      try {
+        const room = await fbGet(`career_rooms/${state.roomCode}`);
+        if (!room) {
+          leaveRoom();
+          return showError("Oda kapatıldı.");
+        }
+
+        if (room.status === "lobby") {
+          switchScreen("lobbyScreen");
+          document.getElementById("lobbyCodeDisplay").textContent = room.code;
+          const poolLabels = { mixed: "Karışık", superlig: "Süper Lig", europe: "Avrupa Devleri" };
+          const roundLabel = room.maxRounds > 0 ? `${room.maxRounds} Tur` : "Sınırsız";
+          document.getElementById("lobbyPoolLabel").textContent = `Havuz: ${poolLabels[room.pool] || "Karışık"} • ${roundLabel}`;
+          document.getElementById("hostNameDisplay").textContent = room.host?.name || "Kurucu";
+
+          const startBtn = document.getElementById("startMatchBtn");
+          if (room.guest && room.guest.name) {
+            document.getElementById("guestNameDisplay").textContent = room.guest.name;
+            document.getElementById("guestNameDisplay").className = "font-bold text-sm text-white";
+            document.getElementById("guestStatusBadge").textContent = "Bağlandı";
+            document.getElementById("guestStatusBadge").className = "px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-400 text-xs font-bold";
+
+            if (state.role === "host") {
+              startBtn.disabled = false;
+              startBtn.textContent = "Maçı Başlat (3-2-1) 🚀";
+            } else {
+              startBtn.disabled = true;
+              startBtn.textContent = "Kurucunun Maçı Başlatması Bekleniyor...";
+            }
+          } else {
+            document.getElementById("guestNameDisplay").textContent = "Rakip bekleniyor...";
+            document.getElementById("guestNameDisplay").className = "font-bold text-sm text-slate-400";
+            document.getElementById("guestStatusBadge").textContent = "Bekleniyor";
+            document.getElementById("guestStatusBadge").className = "px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 text-xs font-bold";
+            startBtn.disabled = true;
+            startBtn.textContent = "Rakibin Katılması Bekleniyor...";
+          }
+          return;
+        }
+
+        if (room.status === "playing" || room.status === "finished") {
+          switchScreen("gameScreen");
+          document.getElementById("scoreHostName").textContent = room.host?.name || "Oyuncu 1";
+          document.getElementById("scoreHostVal").textContent = room.host?.score || 0;
+          document.getElementById("scoreGuestName").textContent = room.guest?.name || "Oyuncu 2";
+          document.getElementById("scoreGuestVal").textContent = room.guest?.score || 0;
+          document.getElementById("roundBadge").textContent = room.maxRounds > 0 ? `${room.round} / ${room.maxRounds}` : `${room.round}`;
+          document.getElementById("roomMiniCode").textContent = `Oda: ${room.code}`;
+
+          if (room.status === "finished") {
+            document.getElementById("countdownBox").classList.add("hidden");
+            document.getElementById("careerBox").classList.add("hidden");
+            document.getElementById("gameOverBox").classList.remove("hidden");
+
+            const hScore = room.host?.score || 0;
+            const gScore = room.guest?.score || 0;
+            const title = document.getElementById("championTitle");
+            if (hScore > gScore) title.textContent = `👑 Şampiyon: ${room.host.name}!`;
+            else if (gScore > hScore) title.textContent = `👑 Şampiyon: ${room.guest?.name || "Oyuncu 2"}!`;
+            else title.textContent = "🤝 Maç Berabere Bitti!";
+
+            document.getElementById("finalScoreText").textContent = `${room.host.name} (${hScore}) - (${gScore}) ${room.guest?.name || "Oyuncu 2"}`;
+            document.getElementById("hostRematchControls").classList.toggle("hidden", state.role !== "host");
+            document.getElementById("guestRematchNote").classList.toggle("hidden", state.role === "host");
+            return;
+          }
+
+          document.getElementById("gameOverBox").classList.add("hidden");
+
+          const turnKey = `${room.round}_${room.turnStamp}`;
+          if (state.lastRenderedTurnKey !== turnKey) {
+            state.lastRenderedTurnKey = turnKey;
+            runCountdownAndShowCareer(room);
+          } else if (!state.countdownRunning) {
+            renderClubsChain(room);
+          }
+
+          const noticeBar = document.getElementById("liveNoticeBar");
+          if (room.hintText) {
+            noticeBar.textContent = room.hintText;
+            noticeBar.classList.remove("hidden");
+            document.getElementById("hintBtn").disabled = true;
+            document.getElementById("hintBtn").classList.add("opacity-40");
+          } else if (room.lastEventNotice) {
+            noticeBar.textContent = room.lastEventNotice;
+            noticeBar.classList.remove("hidden");
+          } else {
+            noticeBar.classList.add("hidden");
+          }
+
+          if (room.turnWinner && !state.countdownRunning) {
+            renderTurnResult(room);
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function hostStartRound() {
+      if (state.role !== "host") return;
+      const room = await fbGet(`career_rooms/${state.roomCode}`);
+      if (!room) return;
+
+      if (room.maxRounds > 0 && room.round >= room.maxRounds) {
+        await fbPatch(`career_rooms/${state.roomCode}`, { status: "finished" });
+        return;
+      }
+
+      const used = room.usedIndices || [];
+      let candidates = CAREERS.map((c, idx) => ({ c, idx }))
+        .filter(item => room.pool === "mixed" || item.c.pool === room.pool)
+        .filter(item => !used.includes(item.idx));
+
+      if (candidates.length === 0) {
+        candidates = CAREERS.map((c, idx) => ({ c, idx }))
+          .filter(item => room.pool === "mixed" || item.c.pool === room.pool);
+        used.length = 0;
+      }
+
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      used.push(chosen.idx);
+
+      // İlk aşamada kariyerin yarısı (en az 2 kulüp) açık başlar
+      const initialRevealed = Math.max(2, Math.ceil(chosen.c.clubs.length / 2));
+
+      await fbPatch(`career_rooms/${state.roomCode}`, {
+        status: "playing",
+        round: (room.round || 0) + 1,
+        usedIndices: used,
+        currentCareerIndex: chosen.idx,
+        revealedCount: initialRevealed,
+        turnWinner: null,
+        hintText: null,
+        lastEventNotice: null,
+        turnStamp: Date.now()
+      });
+    }
+
+    async function hostRematch() {
+      if (state.role !== "host") return;
+      await fbPatch(`career_rooms/${state.roomCode}`, {
+        status: "lobby",
+        round: 0,
+        "host/score": 0,
+        "guest/score": 0,
+        turnWinner: null,
+        hintText: null,
+        lastEventNotice: null
+      });
+    }
+
+    function runCountdownAndShowCareer(room) {
+      state.countdownRunning = true;
+      const cBox = document.getElementById("countdownBox");
+      const cNum = document.getElementById("countdownNumber");
+      const careerBox = document.getElementById("careerBox");
+
+      careerBox.classList.add("hidden");
+      cBox.classList.remove("hidden");
+      document.getElementById("roundResultArea").classList.add("hidden");
+      document.getElementById("answerInputArea").classList.remove("hidden");
+      document.getElementById("guessInput").value = "";
+      document.getElementById("guessFeedback").textContent = "";
+      document.getElementById("hintBtn").disabled = false;
+      document.getElementById("hintBtn").classList.remove("opacity-40");
+
+      let count = 3;
+      cNum.textContent = count;
+      playBeep(480, 0.14);
+
+      const timer = setInterval(() => {
+        count--;
+        if (count > 0) {
+          cNum.classList.remove("animate-pop");
+          void cNum.offsetWidth;
+          cNum.textContent = count;
+          cNum.classList.add("animate-pop");
+          playBeep(480, 0.14);
+        } else {
+          clearInterval(timer);
+          playBeep(780, 0.25, "triangle");
+          state.countdownRunning = false;
+          cBox.classList.add("hidden");
+          careerBox.classList.remove("hidden");
+          renderClubsChain(room);
+          document.getElementById("hostRevealBar").classList.toggle("hidden", state.role !== "host");
+          document.getElementById("guessInput").focus();
+          if (room.turnWinner) renderTurnResult(room);
+        }
+      }, 850);
+    }
+
+    function renderClubsChain(room) {
+      const career = CAREERS[room.currentCareerIndex];
+      if (!career) return;
+      const chainEl = document.getElementById("clubsChain");
+      const limit = room.turnWinner ? career.clubs.length : (room.revealedCount || 2);
+
+      chainEl.innerHTML = career.clubs.map((club, index) => {
+        const isOpen = index < limit;
+        const arrow = index < career.clubs.length - 1 ? `<span class="text-slate-600 font-black">➔</span>` : "";
+        if (isOpen) {
+          return `<div class="px-3.5 py-2 rounded-xl bg-slate-900 border border-amber-500/40 text-white font-extrabold text-xs md:text-sm shadow">${club}</div>${arrow}`;
+        } else {
+          return `<div class="px-3.5 py-2 rounded-xl bg-slate-950/80 border border-dashed border-slate-700 text-slate-500 font-bold text-xs md:text-sm">? Gizli Kulüp</div>${arrow}`;
+        }
+      }).join("");
+
+      const revBtn = document.getElementById("revealClubBtn");
+      if (limit >= career.clubs.length) {
+        revBtn.disabled = true;
+        revBtn.classList.add("opacity-40");
+        revBtn.textContent = "✅ Tüm Kulüpler Açık";
+      } else {
+        revBtn.disabled = false;
+        revBtn.classList.remove("opacity-40");
+        revBtn.textContent = `🔓 Sonraki Kulübü Aç (${limit}/${career.clubs.length})`;
+      }
+    }
+
+    async function revealNextClub() {
+      const room = await fbGet(`career_rooms/${state.roomCode}`);
+      if (!room || room.turnWinner) return;
+      const career = CAREERS[room.currentCareerIndex];
+      const nextCount = Math.min(career.clubs.length, (room.revealedCount || 2) + 1);
+      await fbPatch(`career_rooms/${state.roomCode}`, {
+        revealedCount: nextCount,
+        lastEventNotice: `🔓 ${state.playerName} sıradaki kulübü açtı!`
+      });
+    }
+
+    async function requestHint() {
+      const room = await fbGet(`career_rooms/${state.roomCode}`);
+      if (!room || room.turnWinner || room.hintText) return;
+      const career = CAREERS[room.currentCareerIndex];
+      await fbPatch(`career_rooms/${state.roomCode}`, {
+        hintText: `💡 İpucu (${state.playerName} açtı): ${career.meta}`
+      });
+    }
+
+    async function submitGuess() {
+      const input = document.getElementById("guessInput");
+      const feedback = document.getElementById("guessFeedback");
+      const raw = input.value.trim();
+      if (!raw) return;
+
+      const room = await fbGet(`career_rooms/${state.roomCode}`);
+      if (!room || room.turnWinner) return;
+
+      const career = CAREERS[room.currentCareerIndex];
+      const normGuess = normalizeText(raw);
+      const normFull = normalizeText(career.name);
+      const parts = normFull.split(" ");
+
+      const isCorrect = normFull === normGuess || (normGuess.length >= 4 && parts.some(p => p === normGuess));
+
+      if (!isCorrect) {
+        playBeep(220, 0.2, "sawtooth");
+        feedback.className = "text-xs font-bold mt-2 h-4 text-rose-400";
+        feedback.textContent = `❌ "${raw}" değil, tekrar dene!`;
+        input.value = "";
+        input.focus();
+
+        if (!room.hintText) {
+          await fbPatch(`career_rooms/${state.roomCode}`, {
+            lastEventNotice: `⚡ ${state.playerName} yanlış tahmin yaptı!`
+          });
+        }
+        return;
+      }
+
+      playBeep(880, 0.3, "triangle");
+      const isHost = state.role === "host";
+      const updates = {
+        turnWinner: state.role,
+        revealedCount: career.clubs.length,
+        lastEventNotice: null
+      };
+      if (isHost) updates["host/score"] = (room.host?.score || 0) + 1;
+      else updates["guest/score"] = (room.guest?.score || 0) + 1;
+
+      await fbPatch(`career_rooms/${state.roomCode}`, updates);
+    }
+
+    async function hostRevealAnswer() {
+      if (state.role !== "host") return;
+      const room = await fbGet(`career_rooms/${state.roomCode}`);
+      const career = CAREERS[room.currentCareerIndex];
+      await fbPatch(`career_rooms/${state.roomCode}`, {
+        turnWinner: "none",
+        revealedCount: career.clubs.length,
+        lastEventNotice: null
+      });
+    }
+
+    function renderTurnResult(room) {
+      renderClubsChain(room);
+      document.getElementById("answerInputArea").classList.add("hidden");
+      document.getElementById("hostRevealBar").classList.add("hidden");
+      document.getElementById("liveNoticeBar").classList.add("hidden");
+      document.getElementById("roundResultArea").classList.remove("hidden");
+
+      const career = CAREERS[room.currentCareerIndex];
+      const banner = document.getElementById("winnerBanner");
+      if (room.turnWinner === "host") {
+        banner.textContent = `🏆 ${room.host.name} bildi! — ${career.name}`;
+      } else if (room.turnWinner === "guest") {
+        banner.textContent = `🏆 ${room.guest.name} bildi! — ${career.name}`;
+      } else {
+        banner.textContent = `⏭️ Tur pas geçildi — Doğru Cevap: ${career.name}`;
+      }
+
+      document.getElementById("playerMetaInfo").textContent = career.meta;
+
+      const isFinalRound = room.maxRounds > 0 && room.round >= room.maxRounds;
+      const nextBtn = document.getElementById("nextRoundBtn");
+      nextBtn.textContent = isFinalRound ? "Maç Sonucunu Gör 🏆" : "Sıradaki Tura Geç (3-2-1) ➔";
+
+      document.getElementById("hostNextControls").classList.toggle("hidden", state.role !== "host");
+      document.getElementById("guestWaitNote").classList.toggle("hidden", state.role === "host");
+    }
+  </script>
+</body>
+</html>
